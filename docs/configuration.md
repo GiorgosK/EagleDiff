@@ -93,6 +93,22 @@ scenarios. Excluded links do not count toward the discovery limit.
 Use a consistent OS, browser version, and fonts when sharing reference images.
 Hosting the website in DDEV or Docker does not control the browser that captures it.
 
+Eaglediff uses the first browser it finds: `PUPPETEER_EXECUTABLE_PATH`, then
+`CHROME_BIN`, then an installed Chrome or Chromium. To use Chrome's lighter
+headless build, `chrome-headless-shell`, download the version matching your
+Chrome and point `CHROME_BIN` at it:
+
+```bash
+google-chrome --version          # for example 158.0.8127.88
+npx @puppeteer/browsers install chrome-headless-shell@158.0.8127.88 --path ~/.cache/eaglediff
+export CHROME_BIN=~/.cache/eaglediff/chrome-headless-shell/linux-158.0.8127.88/chrome-headless-shell-linux64/chrome-headless-shell
+```
+
+It renders the same screenshots as Chrome of the same version and uses about a
+third less CPU, which helps on CI machines or with more workers. Runs take
+about as long, since most of a capture is spent waiting for the page. Keep
+references and comparisons on the same browser build.
+
 ### Update An Existing Config
 
 After updating Eaglediff:
