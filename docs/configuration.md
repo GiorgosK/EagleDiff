@@ -55,6 +55,11 @@ Both options work with `reference`, `test`, and `calibrate`.
 pair is a separate capture. `--no-clean` keeps cached captures; it does not make
 a full reference run a filtered update.
 
+`--profile` prints how long each step took, for `reference`, `test` and
+`calibrate`: navigation, each hook, the screenshot, the comparison and the
+report. Capture steps add up across workers, so their totals can exceed the
+run's wall time. Use it to find which waits slow a site down.
+
 Filtered comparisons preserve unrelated references when approved.
 `approve --filter=...` narrows approval further. A run with failed captures
 cannot be approved, though its report still shows the other pages. Completed comparisons exit `0` when passing and `1` for changed, new,

@@ -2,6 +2,7 @@ const puppeteer = require('puppeteer-core');
 const { buildBrowserLaunchOptions, captureScreenshots } = require('./run');
 const { captureErrorDetails } = require('./capture-diagnostics');
 const { runDeferredCaptures } = require('./deferred-retries');
+const profile = require('./profile');
 
 process.once('message', async (job) => {
   if (!job || typeof job !== 'object') {
@@ -70,6 +71,7 @@ process.once('message', async (job) => {
     else for (const entry of job.captures) await capture(entry);
 
     if (process.send) {
+      if (profile.enabled()) process.send({ type: 'profile', entries: profile.entries() });
       process.send({ type: 'done', workerId: job.workerId });
     }
   } catch (error) {

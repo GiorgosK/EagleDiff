@@ -24,6 +24,7 @@ and comparison behavior across projects.
 | `scripts/run.js` | Coordinate reference capture, testing, approval, browser workers, comparison, and history. |
 | `scripts/capture-worker.js` | Execute assigned captures in a worker-owned browser and relay progress, warnings, and errors. |
 | `scripts/pixel-limit.js` | Apply `core.thresholdMaxPixels` after reg-suit's comparison, and rewrite its JSON and HTML report when captures move from passed to failed. |
+| `scripts/profile.js` | Collect step and hook timings for `--profile` from the capture workers and print them as one table. |
 | `scripts/image-request-diagnostics.js` | Record image response status and network failures, explain image errors, and mark temporary server answers as retryable. |
 | `scripts/capture-diagnostics.js` | Summarize capture messages and save full diagnostics in a separate log for each run. |
 | `scripts/hooks/` | Prepare page content, wait for resources, normalize variable rendering, and define capture regions. |

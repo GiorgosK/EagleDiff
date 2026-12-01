@@ -255,6 +255,7 @@ Options:
   --all                Show all available results (report only).
   --workers <count>    Limit concurrent captures; overrides core.workers.
   --no-clean          Keep cached screenshots for reference/test/calibrate.
+  --profile           Print the time each step and hook took (reference/test/calibrate).
   --allow-newer-config  Continue with a config newer than this Eaglediff without prompting.`);
 }
 

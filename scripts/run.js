@@ -30,6 +30,7 @@ const { applyCookies, validateCookieFiles } = require('./cookies');
 const { withRetryTimeouts, retryTimeoutFactor } = require('./retry-timeouts');
 const { resolveRetryMode, runDeferredCaptures } = require('./deferred-retries');
 const { readResults } = require('./results-history');
+const profile = require('./profile');
 const { readLastComparison, retainPreviousComparison, saveComparison } = require('./comparison-reports');
 const { referenceReportPath } = require('./reference-report');
 const { resolveHookPath } = require('./hook-path');
@@ -50,7 +51,9 @@ const workingDir = path.join(controlledRootDir, 'run');
 const runActualDir = path.join(workingDir, 'actual');
 
 async function main() {
-  const { command, filter, lastFailed, addPara, clean, workers: requestedWorkers } = parseArgs(process.argv.slice(2));
+  const { command, filter, lastFailed, addPara, clean, workers: requestedWorkers, profile: profiling } = parseArgs(process.argv.slice(2));
+  // Capture workers inherit the environment, so they record timings too.
+  if (profiling) process.env.EAGLEDIFF_PROFILE = '1';
 
   if (!command || !['reference', 'test', 'calibrate', 'approve'].includes(command)) {
     throw new Error('Usage: node scripts/run.js <reference|test|calibrate|approve>');
@@ -168,6 +171,7 @@ async function main() {
     await fsp.writeFile(generatedRegConfigPath, `${JSON.stringify(buildRegSuitConfig(config), null, 2)}\n`);
     await normalizeReferenceDir(referenceDir);
 
+    const capturesStarted = performance.now();
     if (workers > 1) {
       await captureScreenshotsInWorkers({
         command,
@@ -203,6 +207,7 @@ async function main() {
         await browser.close();
       }
     }
+    if (profiling) profile.add('run: capture pages', performance.now() - capturesStarted);
 
     if (command === 'reference') {
       if (clean && !partial) {
@@ -219,20 +224,20 @@ async function main() {
     const failedFileNames = new Set(captureFailures.map(failure => failure.fileName));
     await stageActuals(actualCacheDir, stagingActualDir, selectedScenarios, failedFileNames);
     await populateExpectedSnapshots(workingDir, referenceDir, selectedScenarios, partial);
-    await runRegSuit(['compare', '--config', generatedRegConfigPath]);
-    const compareResult = await applyPixelLimit(await readCompareResult(), {
+    await profile.time('run: compare (reg-suit)', () => runRegSuit(['compare', '--config', generatedRegConfigPath]));
+    const compareResult = await profile.time('run: pixel limit', async () => applyPixelLimit(await readCompareResult(), {
       workingDir,
       maxPixels: validateMaxPixels(config.core?.thresholdMaxPixels),
       matchingThreshold: config.core?.thresholdRateColor ?? 0
-    });
+    }));
     if (captureFailures.length) throw incompleteRunError(captureFailures, compareResult, failedFileNames);
     await fsp.writeFile(path.join(workingDir, 'capture-manifest.json'), JSON.stringify({
       version: 1, fullRun: !partial,
       fileNames: selectedScenarios.scenarios.flatMap(scenario =>
         selectedScenarios.viewports.map(viewport => getScreenshotFileName(scenario, viewport)))
     }) + '\n');
-    await saveComparison({ root: rootDir, run: workingDir, result: compareResult,
-      fullRun: !partial, metadata: comparisonMetadata(selectedScenarios, command) });
+    await profile.time('run: save report', () => saveComparison({ root: rootDir, run: workingDir, result: compareResult,
+      fullRun: !partial, metadata: comparisonMetadata(selectedScenarios, command) }));
     try {
       const previousResults = await readResults(resultsPath);
       const entry = buildResultEntry({
@@ -261,6 +266,7 @@ async function main() {
     throw error;
   } finally {
     if (command === 'reference' || command === 'test' || command === 'calibrate') {
+      if (profiling) console.log(profile.format());
       console.log(`[eaglediff] ${command} ${failed ? 'failed' : 'completed'} in ${formatDuration(Date.now() - startedAt)}`);
     }
   }
@@ -455,8 +461,10 @@ async function captureScenarioScreenshot({
     // Browser-verification pages can reload after goto has already returned.
     try {
       if (!browser.connected && relaunchBrowser) browser = await relaunchBrowser();
-      browserContext = await browser.createBrowserContext();
-      activePage = await browserContext.newPage();
+      await profile.time('capture: open page', async () => {
+        browserContext = await browser.createBrowserContext();
+        activePage = await browserContext.newPage();
+      });
       imageDiagnostics = trackImageRequests(activePage);
       activePage.on('response', trackNavigationResponse);
       await activePage.setViewport({
@@ -472,18 +480,18 @@ async function captureScenarioScreenshot({
         throw new Error('navigationTimeout must be a non-negative number of milliseconds.');
       }
       const navigationResponse = await Promise.race([
-        navigate(activePage, url, { waitUntil, timeout: navigationTimeout }),
+        profile.time('capture: navigation', () => navigate(activePage, url, { waitUntil, timeout: navigationTimeout })),
         challengeDetected.then(({ provider, url: challengeUrl }) => { throw challengeError(provider, challengeUrl); })
       ]);
       if (readyContext.navigationResponseStatus === null && navigationResponse) {
         trackNavigationResponse(navigationResponse);
       }
       await Promise.race([
-        inspectInitialDocument(activePage, () => assertNoChallenge(activePage, readyContext), navigationTimeout),
+        profile.time('capture: initial document', () => inspectInitialDocument(activePage, () => assertNoChallenge(activePage, readyContext), navigationTimeout)),
         challengeDetected.then(({ provider, url: challengeUrl }) => { throw challengeError(provider, challengeUrl); })
       ]);
       if (delayMs) {
-        await sleep(delayMs);
+        await profile.time('capture: delay', () => sleep(delayMs));
         await assertNoChallenge(activePage, readyContext);
       }
 
@@ -520,7 +528,7 @@ async function captureScenarioScreenshot({
         screenshotOptions.captureBeyondViewport = true;
       }
 
-      await captureScreenshot(activePage, screenshotOptions, () => assertNoChallenge(activePage, readyContext));
+      await profile.time('capture: screenshot', () => captureScreenshot(activePage, screenshotOptions, () => assertNoChallenge(activePage, readyContext)));
       return;
     } catch (error) {
       const provider = detectChallengeHeaders(readyContext.navigationResponseHeaders);
@@ -912,6 +920,9 @@ function parseArgs(argv) {
     else if (value === '--no-clean') {
       parsed.clean = false;
     }
+    else if (value === '--profile') {
+      parsed.profile = true;
+    }
     else if (value === '--workers') {
       parsed.workers = Number(argv[index + 1] || 1);
       index += 1;
@@ -1231,6 +1242,11 @@ async function captureScreenshotsInWorkers({ command, config, scenarios, actualD
         return;
       }
 
+      if (message.type === 'profile') {
+        profile.merge(message.entries);
+        return;
+      }
+
       if (message.type === 'deferred') {
         deferred.push(message.entry);
         diagnostics?.deferred(message.entry);
@@ -1345,7 +1361,7 @@ async function runScripts(page, scriptSpecs, context) {
         throw new Error(`Hook must export a function: ${scriptPath}`);
       }
 
-      await runner(page, context);
+      await profile.time(`hook: ${typeof scriptSpec === 'string' ? scriptSpec : path.basename(scriptPath)}`, () => runner(page, context));
     } catch (error) {
       throw new Error(`Hook: ${scriptSpec}\n${error.message}`, { cause: error });
     }
