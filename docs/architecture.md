@@ -244,7 +244,8 @@ and records the effective reference-site comparison in results history.
 reg-cli accepts either a pixel count or a ratio as its threshold, not both. The
 comparison therefore runs with `thresholdRate`, and `scripts/pixel-limit.js`
 recounts only the captures that passed although their bytes differ, using
-reg-cli's own pixel counter and colour threshold. Captures over
+reg-cli's own pixel counter and colour threshold, up to four images at once in
+worker threads (`scripts/pixel-diff-worker.js`). Captures over
 `thresholdMaxPixels` move to the failed list and the report is rebuilt.
 
 Passing comparisons exit with code `0`; changed, new, or deleted screenshots

@@ -62,3 +62,29 @@ test('an invalid thresholdMaxPixels stops before any page is captured', async t 
   }
   assert.deepEqual(fixture.requests, []);
 });
+
+test('thresholdMaxPixels checks several changed captures and fails only those over the cap', async t => {
+  const fixture = await cliFixture(t);
+  const sized = size => `<style>body{margin:0;height:5000px;background:#fff}
+    #box{position:absolute;top:2400px;left:50px;width:${size}px;height:${size}px;background:#000}</style>
+    ${size ? '<div id="box"></div>' : ''}`;
+  Object.assign(fixture.config, {
+    core: { workers: 2, thresholdRate: 0.001, thresholdRateColor: 0, thresholdMaxPixels: 300 },
+    defaults: { delay: 0, fullPage: true, waitUntil: 'load' },
+    viewports: [{ label: 'narrow', width: 200, height: 500 }],
+    scenarios: ['/same', '/small-a', '/small-b', '/large-a', '/large-b', '/large-c'].map(url => ({ url }))
+  });
+  for (const scenario of fixture.config.scenarios) fixture.pages[scenario.url] = sized(0);
+  await fixture.save();
+  await fixture.run(['reference']);
+  // 10x10 = 100 pixels stays under the 300 pixel cap; 30x30 = 900 exceeds it.
+  // Both stay under thresholdRate (1,000 pixels), so only the cap decides.
+  for (const url of ['/small-a', '/small-b']) fixture.pages[url] = sized(10);
+  for (const url of ['/large-a', '/large-b', '/large-c']) fixture.pages[url] = sized(30);
+
+  const result = await fixture.run(['test'], 1);
+  assert.match(result.stderr, /3 visual difference/);
+  const saved = await readResult(fixture);
+  assert.deepEqual(saved.failedItems.map(item => item.split('--')[0]), ['large-a', 'large-b', 'large-c']);
+  assert.deepEqual(saved.passedItems.map(item => item.split('--')[0]).sort(), ['same', 'small-a', 'small-b']);
+});
