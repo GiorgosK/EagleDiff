@@ -623,6 +623,13 @@ font's source, it remains an error.
 Waiting for fonts does not rerun a site's cached layout calculations. A project
 hook may be needed if the page calculates dimensions before its fonts load.
 
+Stylesheets are checked before every screenshot. A missing font stylesheet
+(for example from Google Fonts) declares no web fonts, so the page would
+otherwise be captured in fallback fonts. A stylesheet that fails with a network
+error or a temporary status (408, 429, 500, 502, 503 or 504) fails the capture,
+which is retried like other temporary errors. Other HTTP errors, such as a
+stale link answering 404, only print a warning, since every visit looks the same.
+
 ### Network idle
 
 `networkIdleTime` is the continuous quiet period to look for; `networkIdleTimeout`

@@ -24,6 +24,7 @@ const { resolveOptions: resolveMediaOptions } = require('./hooks/pause-media');
 const { resolveOptions: resolveDrupalReadyOptions } = require('./hooks/wait-for-drupal-ready');
 const { resolveOptions: resolveIframeOptions } = require('./iframe-capture');
 const trackImageRequests = require('./image-request-diagnostics');
+const trackStylesheetRequests = require('./stylesheet-requests');
 const { applyPixelLimit, validateMaxPixels } = require('./pixel-limit');
 const { navigate, isNavigationContextError, inspectInitialDocument } = require('./navigation');
 const { applyCookies, validateCookieFiles } = require('./cookies');
@@ -434,6 +435,7 @@ async function captureScenarioScreenshot({
     let browserContext;
     let activePage;
     let imageDiagnostics;
+    let stylesheetRequests;
     const readyContext = {
       ...captureContext,
       config: attemptConfig,
@@ -466,6 +468,7 @@ async function captureScenarioScreenshot({
         activePage = await browserContext.newPage();
       });
       imageDiagnostics = trackImageRequests(activePage);
+      stylesheetRequests = trackStylesheetRequests(activePage);
       activePage.on('response', trackNavigationResponse);
       await activePage.setViewport({
         width: viewport.width,
@@ -528,6 +531,7 @@ async function captureScenarioScreenshot({
         screenshotOptions.captureBeyondViewport = true;
       }
 
+      stylesheetRequests.check(captureContext.reportWarning);
       await profile.time('capture: screenshot', () => captureScreenshot(activePage, screenshotOptions, () => assertNoChallenge(activePage, readyContext)));
       return;
     } catch (error) {
@@ -559,6 +563,7 @@ async function captureScenarioScreenshot({
       }
     } finally {
       imageDiagnostics?.dispose();
+      stylesheetRequests?.dispose();
       activePage?.off('response', trackNavigationResponse);
       // Disposing the context also cancels navigation rejected by the challenge guard.
       // Closing its page first can wait indefinitely for a navigation to commit.
@@ -610,7 +615,7 @@ function isTemporaryCaptureError(error) {
   }
   for (let cause = error; cause; cause = cause.cause) {
     if (isNavigationContextError(cause)) return true;
-    if (['EAGLEDIFF_NAVIGATION_TIMEOUT', 'EAGLEDIFF_IMAGE_TIMEOUT', 'EAGLEDIFF_IFRAME_TIMEOUT', 'EAGLEDIFF_READY_TIMEOUT', 'EAGLEDIFF_STABLE_CONTENT_TIMEOUT', 'EAGLEDIFF_JQUERY_READY_TIMEOUT', 'EAGLEDIFF_COOKIE_CONSENT_TIMEOUT', 'EAGLEDIFF_SVG_ANIMATION_TIMEOUT', 'EAGLEDIFF_DRUPAL_READY_TIMEOUT', 'EAGLEDIFF_SCROLL_TIMEOUT', 'EAGLEDIFF_FONT_TIMEOUT', 'EAGLEDIFF_FONT_LOAD'].includes(cause.code)) return true;
+    if (['EAGLEDIFF_NAVIGATION_TIMEOUT', 'EAGLEDIFF_IMAGE_TIMEOUT', 'EAGLEDIFF_IFRAME_TIMEOUT', 'EAGLEDIFF_READY_TIMEOUT', 'EAGLEDIFF_STABLE_CONTENT_TIMEOUT', 'EAGLEDIFF_JQUERY_READY_TIMEOUT', 'EAGLEDIFF_COOKIE_CONSENT_TIMEOUT', 'EAGLEDIFF_SVG_ANIMATION_TIMEOUT', 'EAGLEDIFF_DRUPAL_READY_TIMEOUT', 'EAGLEDIFF_SCROLL_TIMEOUT', 'EAGLEDIFF_FONT_TIMEOUT', 'EAGLEDIFF_FONT_LOAD', 'EAGLEDIFF_STYLESHEET_LOAD'].includes(cause.code)) return true;
   }
   const message = String(error?.message || error || '');
   // Images answered with a temporary server status (Drupal's 503 "Image

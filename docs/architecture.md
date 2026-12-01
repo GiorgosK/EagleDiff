@@ -26,6 +26,7 @@ and comparison behavior across projects.
 | `scripts/pixel-limit.js` | Apply `core.thresholdMaxPixels` after reg-suit's comparison, and rewrite its JSON and HTML report when captures move from passed to failed. |
 | `scripts/profile.js` | Collect step and hook timings for `--profile` from the capture workers and print them as one table. |
 | `scripts/image-request-diagnostics.js` | Record image response status and network failures, explain image errors, and mark temporary server answers as retryable. |
+| `scripts/stylesheet-requests.js` | Track stylesheet requests during a capture; fail it before the screenshot when one failed temporarily, and warn about stale links. |
 | `scripts/capture-diagnostics.js` | Summarize capture messages and save full diagnostics in a separate log for each run. |
 | `scripts/hooks/` | Prepare page content, wait for resources, normalize variable rendering, and define capture regions. |
 | `scripts/hook-phases.js` | Decide which bundled ready hooks are deferred to, or repeated in, the final capture phases. |
