@@ -49,6 +49,16 @@ locally before a release.
 Record user-visible changes under "Unreleased" in [CHANGELOG.md](../CHANGELOG.md).
 A release moves them under the new version number.
 
+### Releasing
+
+Maintainers release with `pnpm run release` ([tools/release.js](../tools/release.js)),
+from a clean, up-to-date `main` while logged in to npm. It asks for the new
+version, runs the tests, moves the "Unreleased" notes under that version,
+commits, pushes and waits for CI, publishes to npm, pushes the `v` tag, and
+opens GitHub's new-release page with the notes filled in. It asks before each
+step that changes something; run it again after a failure to continue where it
+stopped.
+
 Add regression tests for changed behavior, overrides, failures, and cleanup.
 Assert resulting screenshots, reports, exit codes, or saved files. Code running
 inside Chromium needs browser assertions; Node coverage alone cannot measure it.
