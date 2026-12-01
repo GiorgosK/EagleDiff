@@ -6,6 +6,8 @@ Notable changes to Eaglediff. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+## 0.1.2 - 2026-12-01
+
 ### Added
 
 - `--profile` prints how long each step and hook took during `reference`,
