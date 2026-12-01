@@ -46,6 +46,9 @@ runs a real `reference`, `calibrate` and `test`
 ([.github/package-smoke.sh](../.github/package-smoke.sh)); run that script
 locally before a release.
 
+Record user-visible changes under "Unreleased" in [CHANGELOG.md](../CHANGELOG.md).
+A release moves them under the new version number.
+
 Add regression tests for changed behavior, overrides, failures, and cleanup.
 Assert resulting screenshots, reports, exit codes, or saved files. Code running
 inside Chromium needs browser assertions; Node coverage alone cannot measure it.

@@ -84,6 +84,7 @@ All used Eaglediff's default settings, with no site-specific configuration.
 - [Configuration](docs/configuration.md): commands, settings, comparison thresholds, team defaults, hooks and site adjustments, troubleshooting
 - [Coming from BackstopJS](docs/backstop.md): differences and importing a `backstop.json`
 - [Benchmarks](docs/benchmarks.md): results and how to reproduce them
+- [Changelog](CHANGELOG.md): what changed in each release
 - [Contributing](docs/contributing.md) and [Architecture](docs/architecture.md)
 
 ## AI coding agents

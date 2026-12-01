@@ -29,6 +29,7 @@
     "scripts/",
     "docs/",
     "skills/",
+    "CHANGELOG.md",
     "config-default.json"
   ],
   "engines": {
