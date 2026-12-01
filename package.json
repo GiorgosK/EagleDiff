@@ -28,6 +28,7 @@
     "bin/",
     "scripts/",
     "docs/",
+    "skills/",
     "config-default.json"
   ],
   "engines": {
