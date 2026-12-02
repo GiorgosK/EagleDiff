@@ -13,6 +13,10 @@ Notable changes to Eaglediff. Versions follow [semantic versioning](https://semv
   `codex plugin marketplace add GiorgosK/EagleDiff`. The plugin lives in
   `plugins/eaglediff/` and holds only the skill, not the CLI; the npm package
   ships the skill at `plugins/eaglediff/skills/eaglediff/`.
+- A privacy notice ([PRIVACY.md](PRIVACY.md)), a security policy
+  ([SECURITY.md](SECURITY.md)), and a local demo site
+  ([examples/demo-site](examples/demo-site/)) with an agent walkthrough in the
+  [plugin README](plugins/eaglediff/README.md).
 - `calibrate --runs N` repeats calibration and lists the captures that changed
   or failed in any run, how often, and the area that changed, to find unstable
   parts of a site.

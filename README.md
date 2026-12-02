@@ -89,6 +89,8 @@ All used Eaglediff's default settings, with no site-specific configuration.
 - [Benchmarks](docs/benchmarks.md): results and how to reproduce them
 - [Changelog](CHANGELOG.md): what changed in each release
 - [Contributing](docs/contributing.md) and [Architecture](docs/architecture.md)
+- [Privacy](PRIVACY.md): Eaglediff runs locally, has no telemetry, and stores its data in the project folder
+- [Security](SECURITY.md): how to report a vulnerability privately
 
 ## AI coding agents
 
@@ -115,6 +117,8 @@ cp -r "$(npm root -g)/eaglediff/plugins/eaglediff/skills/eaglediff" ~/.claude/sk
 ```
 
 Other agents that support skills read the same file from their own skills folder.
+The [plugin README](plugins/eaglediff/README.md) has example prompts and a
+walkthrough on a local [demo site](examples/demo-site/).
 
 ## License
 
