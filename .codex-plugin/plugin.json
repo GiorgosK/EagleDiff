@@ -1,0 +1,32 @@
+{
+  "name": "eaglediff",
+  "version": "0.1.2",
+  "description": "Visual regression testing for websites: full-page screenshots at several viewports, compared with references, with animations, lazy images and fonts steadied so an unchanged site compares clean.",
+  "author": {
+    "name": "GiorgosK",
+    "url": "https://github.com/GiorgosK"
+  },
+  "homepage": "https://github.com/GiorgosK/EagleDiff",
+  "repository": "https://github.com/GiorgosK/EagleDiff",
+  "license": "MIT",
+  "keywords": [
+    "visual-regression",
+    "visual-testing",
+    "screenshot-testing",
+    "regression-testing",
+    "puppeteer",
+    "backstopjs"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Eaglediff",
+    "shortDescription": "Visual regression testing for websites that passes when nothing changed.",
+    "longDescription": "Captures full pages in Chrome at several viewports, compares them with saved references and reports what changed. Waits for lazy images, fonts and late content and steadies animations, carousels, videos and cookie banners first. The skill teaches the workflow: config, references, calibrate, test, and never approving changes just to silence a failure.",
+    "category": "Coding",
+    "developerName": "GiorgosK",
+    "websiteUrl": "https://github.com/GiorgosK/EagleDiff",
+    "defaultPrompt": [
+      "Set up Eaglediff visual regression tests for this site"
+    ]
+  }
+}

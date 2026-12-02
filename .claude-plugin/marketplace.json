@@ -1,0 +1,14 @@
+{
+  "name": "eaglediff",
+  "owner": {
+    "name": "GiorgosK"
+  },
+  "description": "Eaglediff: visual regression testing for websites that passes when nothing changed.",
+  "plugins": [
+    {
+      "name": "eaglediff",
+      "source": "./",
+      "description": "Set up and run visual regression tests of websites with the Eaglediff CLI."
+    }
+  ]
+}

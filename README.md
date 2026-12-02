@@ -91,7 +91,20 @@ All used Eaglediff's default settings, with no site-specific configuration.
 
 [skills/eaglediff/SKILL.md](skills/eaglediff/SKILL.md) teaches AI coding agents
 the workflow and its rules, such as never approving changes to silence a failure.
-It uses the Agent Skills format. For Claude Code, after a global install:
+It uses the Agent Skills format. Install Eaglediff itself first, then add the
+skill as a plugin:
+
+```bash
+# Claude Code
+/plugin marketplace add GiorgosK/EagleDiff
+/plugin install eaglediff@eaglediff
+
+# Codex
+codex plugin marketplace add GiorgosK/EagleDiff
+```
+
+Without the plugin, copy the skill folder from a global install, for example
+for Claude Code:
 
 ```bash
 mkdir -p ~/.claude/skills

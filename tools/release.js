@@ -11,6 +11,8 @@ const readline = require('readline/promises');
 const root = path.resolve(__dirname, '..');
 const changelogPath = path.join(root, 'CHANGELOG.md');
 const packagePath = path.join(root, 'package.json');
+// Agent plugin manifests carry the package version too.
+const pluginManifests = ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json'];
 
 function nextVersion(current, kind) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(current);
@@ -56,6 +58,12 @@ const run = (command, args) => new Promise((resolve, reject) => {
   child.on('error', reject);
   child.on('exit', code => code === 0 ? resolve() : reject(new Error(`${command} ${args.join(' ')} failed (exit ${code}).`)));
 });
+// Sets "version" in each JSON file, keeping key order and formatting.
+function writeVersion(file, version) {
+  const data = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+  fs.writeFileSync(path.join(root, file), `${JSON.stringify({ ...data, version }, null, 2)}\n`);
+}
+
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // Polls GitHub's public API, so no gh login is needed. Bounded to 30 minutes.
@@ -128,9 +136,10 @@ async function main() {
       fs.writeFileSync(changelogPath, released.text);
       pkg = { ...pkg, version };
       fs.writeFileSync(packagePath, `${JSON.stringify(pkg, null, 2)}\n`);
+      for (const file of pluginManifests) writeVersion(file, version);
       await run('git', ['--no-pager', 'diff', '--stat']);
       if (!await confirm(`Commit "Release ${version}"?`)) {
-        await run('git', ['checkout', '--', 'CHANGELOG.md', 'package.json']);
+        await run('git', ['checkout', '--', 'CHANGELOG.md', 'package.json', ...pluginManifests]);
         console.log('  Undone; nothing changed.');
         return;
       }
@@ -189,4 +198,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { nextVersion, releaseChangelog, releaseChangelogNotes, repositorySlug, releasePageUrl, waitForCi };
+module.exports = { pluginManifests, nextVersion, releaseChangelog, releaseChangelogNotes, repositorySlug, releasePageUrl, waitForCi };

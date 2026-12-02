@@ -1,0 +1,20 @@
+{
+  "name": "eaglediff",
+  "version": "0.1.2",
+  "description": "Visual regression testing for websites: full-page screenshots at several viewports, compared with references, with animations, lazy images and fonts steadied so an unchanged site compares clean.",
+  "author": {
+    "name": "GiorgosK",
+    "url": "https://github.com/GiorgosK"
+  },
+  "homepage": "https://github.com/GiorgosK/EagleDiff",
+  "repository": "https://github.com/GiorgosK/EagleDiff",
+  "license": "MIT",
+  "keywords": [
+    "visual-regression",
+    "visual-testing",
+    "screenshot-testing",
+    "regression-testing",
+    "puppeteer",
+    "backstopjs"
+  ]
+}
