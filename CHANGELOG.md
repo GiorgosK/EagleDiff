@@ -6,6 +6,8 @@ Notable changes to Eaglediff. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+## 0.1.3 - 2026-12-02
+
 ### Added
 
 - Claude Code and Codex plugin manifests, so the agent skill installs with

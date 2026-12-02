@@ -1,6 +1,6 @@
 {
   "name": "eaglediff",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Visual regression testing for websites: full-page screenshots at several viewports, compared with references, with animations, lazy images and fonts steadied so an unchanged site compares clean.",
   "author": {
     "name": "GiorgosK",
