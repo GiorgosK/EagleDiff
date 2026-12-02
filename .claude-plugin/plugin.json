@@ -9,6 +9,7 @@
   "homepage": "https://github.com/GiorgosK/EagleDiff",
   "repository": "https://github.com/GiorgosK/EagleDiff",
   "license": "MIT",
+  "icon": "./docs/images/eaglediff-logo.png",
   "keywords": [
     "visual-regression",
     "visual-testing",

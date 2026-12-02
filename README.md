@@ -1,5 +1,7 @@
 # Eaglediff
 
+![Eaglediff logo: an eagle framed by overlapping screenshots and highlighted pixels](docs/images/eaglediff-logo.svg)
+
 **Eaglediff** is a visual regression testing tool for websites. It captures
 pages in a real browser, compares them with saved reference screenshots, and
 shows what changed in an HTML report. It aims to be a BackstopJS alternative
