@@ -78,3 +78,61 @@ test('failed calibration capture preserves references and history and cannot be 
   assert.deepEqual(await readReferences(), references);
   assert.deepEqual(await fs.readFile(historyPath), history);
 });
+
+test('calibrate --runs repeats calibration and lists unstable captures with their changed area', async t => {
+  const f = await fixture(t);
+  let visits = 0;
+  // Visit 1 is the reference and visits 2 to 4 are the calibration runs; the
+  // second calibration run shows a 30×40 block at (10, 20).
+  f.pages['/one'] = () => (++visits === 3
+    ? '<body style="margin:0"><div style="position:absolute;left:10px;top:20px;width:30px;height:40px;background:#000"></div>'
+    : '<body style="margin:0">');
+  await f.save(); await f.run(['reference']);
+  const history = JSON.parse(await fs.readFile(path.join(f.directory, 'results.json'), 'utf8').catch(() => '[]'));
+  const { stdout } = await f.run(['calibrate', '--runs', '3', '--workers', '2'], 1);
+  assert.equal(visits, 4);
+  assert.match(stdout, /Calibration run 3 of 3/);
+  assert.match(stdout, /3 calibration run\(s\): 1 capture\(s\) changed or failed, 1 matched the references every time\./);
+  assert.match(stdout, /\n {2}\S.* @ small: changed in 1 of 3 run\(s\) \(run 2\); area x 10–39, y 20–59\n/);
+  const results = JSON.parse(await fs.readFile(path.join(f.directory, 'results.json'), 'utf8'));
+  assert.equal(results.length, history.length + 3);
+  assert.deepEqual(results.slice(0, 3).map(entry => entry.passed), [2, 1, 2]);
+});
+
+test('calibrate --runs reports page size changes and passes when every run matches', async t => {
+  const f = await fixture(t);
+  f.config.defaults.fullPage = true;
+  let visits = 0;
+  f.pages['/one'] = () => (++visits === 2 ? '<body style="margin:0;height:150px;background:#ccc">' : '<body style="margin:0;background:#ccc">');
+  await f.save(); await f.run(['reference']);
+  const { stdout } = await f.run(['calibrate', '--runs=2'], 1);
+  assert.match(stdout, /changed in 1 of 2 run\(s\) \(run 1\); area x 0–99, y 100–149; size 100×100 → 100×150/);
+  const stable = await f.run(['calibrate', '--runs=2', '--filter=two']);
+  assert.match(stable.stdout, /2 calibration run\(s\): 0 capture\(s\) changed or failed, 1 matched the references every time\./);
+  assert.doesNotMatch(stable.stdout, /\/one|visits/);
+});
+
+test('calibrate --runs rejects invalid counts and other commands before capturing', async t => {
+  const f = await fixture(t);
+  await f.run(['reference']);
+  f.requests.length = 0;
+  assert.match((await f.run(['calibrate', '--runs=0'], 1)).stderr, /Invalid --runs value: 0/);
+  assert.match((await f.run(['calibrate', '--runs', 'x'], 1)).stderr, /Invalid --runs value: x/);
+  assert.match((await f.run(['test', '--runs=2'], 1)).stderr, /--runs is available for calibrate only/);
+  assert.match((await f.run(['calibrate', '--runs=2', '--last-failed'], 1)).stderr, /--last-failed or --runs/);
+  assert.deepEqual(f.requests, []);
+});
+
+test('calibrate --runs lists captures that failed in some runs', async t => {
+  const f = await fixture(t);
+  f.config.onReadyScript = ['hooks/fail-on-response-status'];
+  f.config.defaults.failOnResponseStatusCodes = [503];
+  f.config.core.temporaryErrorRetries = 0;
+  let visits = 0;
+  f.pages['/one'] = () => (++visits === 2 ? { status: 503, body: 'Unavailable' } : '<h1>One</h1>');
+  await f.save(); await f.run(['reference']);
+  const { stdout } = await f.run(['calibrate', '--runs=2'], 1);
+  assert.match(stdout, /Calibration run 2 of 2/);
+  assert.match(stdout, /2 calibration run\(s\): 1 capture\(s\) changed or failed, 1 matched/);
+  assert.match(stdout, /one @ small: capture failed in 1 of 2 run\(s\) \(run 1\)\n/);
+});

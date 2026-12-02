@@ -31,6 +31,7 @@ const { applyCookies, validateCookieFiles } = require('./cookies');
 const { withRetryTimeouts, retryTimeoutFactor } = require('./retry-timeouts');
 const { resolveRetryMode, runDeferredCaptures } = require('./deferred-retries');
 const { readResults } = require('./results-history');
+const { calibrateRuns, validateRuns } = require('./calibrate-runs');
 const profile = require('./profile');
 const { readLastComparison, retainPreviousComparison, saveComparison } = require('./comparison-reports');
 const { referenceReportPath } = require('./reference-report');
@@ -52,7 +53,7 @@ const workingDir = path.join(controlledRootDir, 'run');
 const runActualDir = path.join(workingDir, 'actual');
 
 async function main() {
-  const { command, filter, lastFailed, addPara, clean, workers: requestedWorkers, profile: profiling } = parseArgs(process.argv.slice(2));
+  const { command, filter, lastFailed, addPara, clean, workers: requestedWorkers, profile: profiling, runs, forwardedArgs } = parseArgs(process.argv.slice(2));
   // Capture workers inherit the environment, so they record timings too.
   if (profiling) process.env.EAGLEDIFF_PROFILE = '1';
 
@@ -61,6 +62,9 @@ async function main() {
   }
   if (lastFailed && command === 'approve') throw new Error('--last-failed is available for test, calibrate and reference only.');
   if (lastFailed && filter) throw new Error('Use either --last-failed or --filter, not both.');
+  if (runs !== 1 && command !== 'calibrate') throw new Error('--runs is available for calibrate only.');
+  // Each run would select the previous run's failures, not the same pages.
+  if (runs > 1 && lastFailed) throw new Error('Use either --last-failed or --runs, not both.');
 
   const startedAt = Date.now();
   const savedConfig = await readJson(configPath);
@@ -118,6 +122,12 @@ async function main() {
       }
     }
     console.log('[eaglediff] Calibration compares saved references with fresh captures of the reference site.');
+    if (runs > 1) {
+      const names = new Map(selectedScenarios.scenarios.flatMap(scenario => (selectedScenarios.viewports || []).map(viewport =>
+        [getScreenshotFileName(scenario, viewport), `${getScenarioLabel(scenario)} @ ${viewport.label}`])));
+      process.exitCode = await calibrateRuns({ runs, args: forwardedArgs, workingDir, names, totalCaptures: names.size });
+      return;
+    }
   }
 
   const diagnostics = createCaptureDiagnostics(rootDir, command);
@@ -891,12 +901,25 @@ function parseArgs(argv) {
     lastFailed: false,
     addPara: process.env.npm_config_addpara === 'true' || process.env.npm_config_addpara === '1',
     clean: true,
-    workers: process.env.npm_config_workers ? Number(process.env.npm_config_workers) : undefined
+    workers: process.env.npm_config_workers ? Number(process.env.npm_config_workers) : undefined,
+    runs: 1,
+    // Arguments other than --runs, for the repeated calibrate runs.
+    forwardedArgs: argv.slice(1).filter((value, index, values) =>
+      value !== '--runs' && !value.startsWith('--runs=') && values[index - 1] !== '--runs')
   };
 
   for (let index = 1; index < argv.length; index += 1) {
     const value = argv[index];
 
+    if (value === '--runs') {
+      parsed.runs = validateRuns(argv[index + 1] ?? '');
+      index += 1;
+      continue;
+    }
+    if (value.startsWith('--runs=')) {
+      parsed.runs = validateRuns(value.slice('--runs='.length));
+      continue;
+    }
     if (value === '--last-failed') {
       parsed.lastFailed = true;
     }

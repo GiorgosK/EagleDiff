@@ -55,6 +55,24 @@ Both options work with `reference`, `test`, and `calibrate`.
 pair is a separate capture. `--no-clean` keeps cached captures; it does not make
 a full reference run a filtered update.
 
+`calibrate --runs N` repeats calibration N times and then lists every capture
+that changed or failed in any run: in how many runs, the area that changed (a
+bounding box in screenshot pixels, all runs combined) and any change in page
+size. A capture that changed in every run usually means outdated references; one
+that changed in only some runs marks an unstable part of the page to steady or
+hide. Each run adds an entry to `results` and replaces the report, so `report`
+shows the last run. It exits `1` when any run found a difference or failed, and
+cannot be combined with `--last-failed`.
+
+```bash
+eaglediff calibrate --runs 3
+# [eaglediff] 3 calibration run(s): 1 capture(s) changed or failed, 47 matched the references every time.
+#   Map @ pc: changed in 2 of 3 run(s) (run 1, 3); area x 0–1439, y 812–1290
+```
+
+Note that the comparison treats a page that only grew taller with plain white
+below its old end as unchanged.
+
 `--profile` prints how long each step took, for `reference`, `test` and
 `calibrate`: navigation, each hook, the screenshot, the comparison and the
 report. Capture steps add up across workers, so their totals can exceed the

@@ -47,7 +47,8 @@ eaglediff report
 ```
 
 If calibration fails, the site changes between visits (rotating content, ads,
-animations). See [Hooks and site adjustments](docs/configuration.md#hooks-and-site-adjustments) for
+animations). `eaglediff calibrate --runs 3` repeats it and lists which captures
+changed and where. See [Hooks and site adjustments](docs/configuration.md#hooks-and-site-adjustments) for
 settings that steady it, and recalibrate.
 
 Then set `testBaseURL` in `config.json` to your staging or local site and

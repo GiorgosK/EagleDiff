@@ -87,6 +87,11 @@ in one scenario), then rerun `eaglediff calibrate`:
 | Changing text such as dates | `replaceContent` |
 | Anything else | `cssOverrides` with CSS that freezes it |
 
+To find unstable pages, run `eaglediff calibrate --runs 3`: it lists each
+capture that changed in any run, how often, and the area (x/y in screenshot
+pixels). Changed in every run usually means outdated references; in some runs,
+an unstable part of the page.
+
 Investigate one page with
 `eaglediff reference --filter=<page> --workers=1` (this replaces that page's
 references only). Each run writes a detailed log under `.reg/logs/`.

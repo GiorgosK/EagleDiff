@@ -233,6 +233,7 @@ Commands and examples:
   eaglediff import --backstop=/path/to/backstop             Import scenarios and settings from Backstop.
   eaglediff reference                                       Capture reference screenshots, replacing the baseline.
   eaglediff calibrate                                       Compare references with fresh captures of the reference site.
+  eaglediff calibrate --runs 3                              Calibrate three times; list unstable captures and where they changed.
   eaglediff test --filter=homepage --workers=3              Capture matching pages and compare with references.
   eaglediff test --last-failed                              Retest the last comparison's failed pages.
   eaglediff reference --last-failed                         Replace references for those pages only.
@@ -256,6 +257,7 @@ Options:
   --workers <count>    Limit concurrent captures; overrides core.workers.
   --no-clean          Keep cached screenshots for reference/test/calibrate.
   --profile           Print the time each step and hook took (reference/test/calibrate).
+  --runs <count>      Repeat calibrate and list captures that changed in any run, with the area.
   --allow-newer-config  Continue with a config newer than this Eaglediff without prompting.`);
 }
 

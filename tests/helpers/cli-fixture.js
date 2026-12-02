@@ -13,7 +13,10 @@ module.exports = async function cliFixture(t) {
   const server = http.createServer((request, response) => {
     requests.push(request.url);
     response.setHeader('Content-Type', 'text/html');
-    const content = pages[request.url];
+    // A function page renders per request, e.g. to change on a later visit.
+    // Read the entry once: some tests count reads with a getter.
+    const page = pages[request.url];
+    const content = typeof page === 'function' ? page(request) : page;
     if (content && typeof content === 'object') {
       response.writeHead(content.status ?? 200, content.headers ?? {});
       response.end(content.body ?? '');

@@ -111,4 +111,4 @@ async function applyPixelLimit(result, { workingDir, maxPixels, matchingThreshol
   });
 }
 
-module.exports = { applyPixelLimit, validateMaxPixels };
+module.exports = { applyPixelLimit, regCliRequire, validateMaxPixels };
