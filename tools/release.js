@@ -12,7 +12,7 @@ const root = path.resolve(__dirname, '..');
 const changelogPath = path.join(root, 'CHANGELOG.md');
 const packagePath = path.join(root, 'package.json');
 // Agent plugin manifests carry the package version too.
-const pluginManifests = ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json'];
+const pluginManifests = ['plugins/eaglediff/.claude-plugin/plugin.json', 'plugins/eaglediff/.codex-plugin/plugin.json'];
 
 function nextVersion(current, kind) {
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(current);

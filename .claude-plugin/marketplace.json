@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "eaglediff",
-      "source": "./",
+      "source": "./plugins/eaglediff",
       "description": "Set up and run visual regression tests of websites with the Eaglediff CLI."
     }
   ]

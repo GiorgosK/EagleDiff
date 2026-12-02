@@ -8,7 +8,7 @@
       "name": "eaglediff",
       "source": {
         "source": "local",
-        "path": "./"
+        "path": "./plugins/eaglediff"
       },
       "policy": {
         "installation": "AVAILABLE",

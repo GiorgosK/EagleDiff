@@ -10,7 +10,9 @@ Notable changes to Eaglediff. Versions follow [semantic versioning](https://semv
 
 - Claude Code and Codex plugin manifests, so the agent skill installs with
   `/plugin marketplace add GiorgosK/EagleDiff` or
-  `codex plugin marketplace add GiorgosK/EagleDiff`.
+  `codex plugin marketplace add GiorgosK/EagleDiff`. The plugin lives in
+  `plugins/eaglediff/` and holds only the skill, not the CLI; the npm package
+  ships the skill at `plugins/eaglediff/skills/eaglediff/`.
 - `calibrate --runs N` repeats calibration and lists the captures that changed
   or failed in any run, how often, and the area that changed, to find unstable
   parts of a site.
@@ -21,7 +23,7 @@ Notable changes to Eaglediff. Versions follow [semantic versioning](https://semv
 
 - `--profile` prints how long each step and hook took during `reference`,
   `test` or `calibrate`, to find which waits slow a site down.
-- An agent skill, [skills/eaglediff/SKILL.md](skills/eaglediff/SKILL.md), that
+- An agent skill, [SKILL.md](plugins/eaglediff/skills/eaglediff/SKILL.md), that
   teaches AI coding agents the workflow and its rules.
 
 ### Fixed

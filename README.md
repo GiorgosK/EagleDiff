@@ -92,7 +92,7 @@ All used Eaglediff's default settings, with no site-specific configuration.
 
 ## AI coding agents
 
-[skills/eaglediff/SKILL.md](skills/eaglediff/SKILL.md) teaches AI coding agents
+[The Eaglediff skill](plugins/eaglediff/skills/eaglediff/SKILL.md) teaches AI coding agents
 the workflow and its rules, such as never approving changes to silence a failure.
 It uses the Agent Skills format. Install Eaglediff itself first, then add the
 skill as a plugin:
@@ -111,7 +111,7 @@ for Claude Code:
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -r "$(npm root -g)/eaglediff/skills/eaglediff" ~/.claude/skills/
+cp -r "$(npm root -g)/eaglediff/plugins/eaglediff/skills/eaglediff" ~/.claude/skills/
 ```
 
 Other agents that support skills read the same file from their own skills folder.

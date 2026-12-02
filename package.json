@@ -28,7 +28,7 @@
     "bin/",
     "scripts/",
     "docs/",
-    "skills/",
+    "plugins/eaglediff/skills/",
     "CHANGELOG.md",
     "config-default.json"
   ],

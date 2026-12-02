@@ -27,6 +27,7 @@
     "websiteUrl": "https://github.com/GiorgosK/EagleDiff",
     "defaultPrompt": [
       "Set up Eaglediff visual regression tests for this site"
-    ]
+    ],
+    "logo": "./icon.png"
   }
 }
