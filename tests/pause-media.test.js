@@ -147,10 +147,17 @@ test('native videos seek to the same decoded first frame and resist late playbac
   await page.setContent(`<video muted loop src="${source}"></video>`);
   await page.waitForFunction(() => document.querySelector('video').readyState >= 2);
   await page.$eval('video', video => { video.currentTime = 1.4; });
-  await page.waitForFunction(() => !document.querySelector('video').seeking);
-  assert((await pixel(page))[1] > 100, 'fixture must show the later green frame before preparation');
+  // The seek can finish before the decoder has the new frame ready to draw (seen
+  // on a loaded CI runner), so wait for the green frame itself, within a bound.
+  await page.waitForFunction(() => {
+    const video = document.querySelector('video');
+    if (video.seeking) return false;
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 32;
+    const ctx = canvas.getContext('2d'); ctx.drawImage(video, 0, 0);
+    return ctx.getImageData(0, 0, 1, 1).data[1] > 100;
+  }, { timeout: 5000 }).catch(error => { throw new Error('fixture must show the later green frame before preparation', { cause: error }); });
   await pause(page, firstFrame);
-  const first = await page.$eval('video', video => ({ time: video.currentTime, paused: video.paused, autoplay: video.autoplay }));
+  const first =await page.$eval('video', video => ({ time: video.currentTime, paused: video.paused, autoplay: video.autoplay }));
   assert.deepEqual(first, { time: 0, paused: true, autoplay: false });
   const red = await pixel(page);
   assert(red[0] > 240 && red[1] < 10, `first frame should be red: ${red}`);
