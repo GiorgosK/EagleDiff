@@ -30,7 +30,7 @@ test('agent plugin marketplaces point at the skill-only plugin folder', () => {
 // The plugin is installed on its own, so it holds copies of these files and
 // no executable code (the CLI comes from npm).
 test('the plugin folder holds current copies of the icon and license, and no scripts', () => {
-  assert.deepEqual(fs.readFileSync(path.join(pluginRoot, 'icon.png')), fs.readFileSync(path.join(root, 'docs/images/eaglediff-logo.png')));
+  assert.deepEqual(fs.readFileSync(path.join(pluginRoot, '.claude-plugin', 'icon.png')), fs.readFileSync(path.join(root, 'docs/images/eaglediff-logo.png')));
   assert.deepEqual(fs.readFileSync(path.join(pluginRoot, 'LICENSE')), fs.readFileSync(path.join(root, 'LICENSE')));
   const files = fs.readdirSync(pluginRoot, { recursive: true }).map(String);
   assert.deepEqual(files.filter(file => /\.(?:[cm]?js|ts|sh|py)$/.test(file) || file.split(path.sep)[0] === 'bin'), []);

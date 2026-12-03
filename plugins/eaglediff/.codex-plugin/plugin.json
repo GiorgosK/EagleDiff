@@ -28,6 +28,6 @@
     "defaultPrompt": [
       "Set up Eaglediff visual regression tests for this site"
     ],
-    "logo": "./icon.png"
+    "logo": "./.claude-plugin/icon.png"
   }
 }

@@ -9,7 +9,7 @@ const { promisify } = require('node:util');
 
 const demo = path.resolve(__dirname, '../examples/demo-site');
 
-// The reviewer walkthrough in plugins/eaglediff/README.md: configure, take
+// The walkthrough in examples/demo-site/README.md: configure, take
 // references, calibrate clean, then catch a CSS change without approving it.
 test('the demo site walkthrough calibrates clean and catches a CSS change', async t => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'eaglediff-demo-'));
