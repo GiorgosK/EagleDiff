@@ -6,6 +6,8 @@ Notable changes to Eaglediff. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+## 0.1.4 - 2026-12-13
+
 ### Changed
 
 - The agent skill asks before installing the Eaglediff CLI, no longer suggests
