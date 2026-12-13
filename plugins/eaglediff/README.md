@@ -19,8 +19,24 @@ compares clean.
 - Chrome or Chromium
 - The Eaglediff CLI: `npm install -g eaglediff`
 
-The plugin contains no code. You install the CLI yourself; if it is missing, the
-agent tells you and installs nothing unless you agree.
+You install the CLI yourself. If it is missing, the skill tells the agent to stop
+and say so, not to install it.
+
+## What it runs
+
+The plugin contains no code, hooks or MCP servers, only instructions. They have
+the agent run the `eaglediff` command you installed, which:
+
+- starts a local headless Chrome and opens the sites in your `config.json`. Chrome
+  runs without its sandbox and ignores TLS certificate errors, so that containers
+  and local development sites work; test only sites you trust
+- writes `config.json`, screenshots, reports, logs and run history in the project
+  folder, and adds `.reg/` to `.gitignore`
+- opens the HTML report in your browser when asked to
+
+`npm install -g eaglediff` downloads the CLI and its dependencies from the npm
+registry. The CLI is open source, by the same author and in the same
+[repository](https://github.com/GiorgosK/EagleDiff) as this plugin.
 
 ## Install
 

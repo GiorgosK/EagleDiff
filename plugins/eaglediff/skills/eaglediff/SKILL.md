@@ -10,11 +10,16 @@ and exits `1` when something changed. Before each capture it waits for lazy
 images, web fonts and late content, and steadies animations, carousels, timers,
 videos and cookie banners, so an unchanged site compares clean.
 
-Requirements: Node.js 22.12 or newer, Chrome or Chromium, and the Eaglediff CLI,
-a separate npm package by the same author as this skill. Check for it with
-`eaglediff --version`. If it is missing, stop and tell the user; they can install
-it with `npm install -g eaglediff`. Do not install it, or run it through a
-package launcher, unless the user agrees.
+This skill works with the Eaglediff CLI, which the user installs separately (a
+package by the same author as this skill). Check for it with
+`eaglediff --version`. If it is missing, stop: tell the user that the skill needs
+it and that the plugin's README explains how to install it. Do not install it
+yourself.
+
+The CLI runs on the user's computer, without an account or telemetry. It opens
+the sites set in `config.json` in a local Chrome, which loads whatever those pages
+load, and keeps screenshots, reports and logs in the project folder. It sends
+cookies only from a cookie file the user names in the config.
 
 Run every command inside the project folder that holds `config.json`, or add
 `--dir <folder>`. The convention is `tests/eaglediff/` in the site's repository.
@@ -100,9 +105,8 @@ references only). Each run writes a detailed log under `.reg/logs/`.
 
 ## More
 
-- Full settings, hooks and troubleshooting: `docs/configuration.md` in the
-  installed package (`$(npm root -g)/eaglediff/docs/`), which matches the
-  installed version.
+- The reference for all settings is `docs/configuration.md`, a file in the
+  installed CLI's own folder.
 - Coming from BackstopJS: `eaglediff import --backstop=path/to/backstop.json`.
 - Update an older config with new default settings, keeping custom values:
   `eaglediff config-update`.

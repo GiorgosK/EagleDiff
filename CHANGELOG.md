@@ -6,6 +6,12 @@ Notable changes to Eaglediff. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+### Changed
+
+- The agent skill no longer installs the Eaglediff CLI: if it is missing, the agent
+  stops and points to the plugin README. The skill and that README now state what
+  the CLI opens, sends and stores.
+
 ## 0.1.4 - 2026-12-13
 
 ### Changed
