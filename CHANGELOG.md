@@ -6,6 +6,11 @@ Notable changes to Eaglediff. Versions follow [semantic versioning](https://semv
 
 ## Unreleased
 
+### Changed
+
+- The agent skill asks before installing the Eaglediff CLI, no longer suggests
+  `npx`, and reads the documentation from the installed package instead of GitHub.
+
 ## 0.1.3 - 2026-12-02
 
 ### Added

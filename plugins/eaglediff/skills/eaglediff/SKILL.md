@@ -10,9 +10,11 @@ and exits `1` when something changed. Before each capture it waits for lazy
 images, web fonts and late content, and steadies animations, carousels, timers,
 videos and cookie banners, so an unchanged site compares clean.
 
-Requirements: Node.js 22.12 or newer and Chrome or Chromium. Install with
-`npm install -g eaglediff`, or run without installing through
-`npx eaglediff <command>`. `eaglediff --version` shows the release.
+Requirements: Node.js 22.12 or newer, Chrome or Chromium, and the Eaglediff CLI,
+a separate npm package by the same author as this skill. Check for it with
+`eaglediff --version`. If it is missing, stop and tell the user; they can install
+it with `npm install -g eaglediff`. Do not install it, or run it through a
+package launcher, unless the user agrees.
 
 Run every command inside the project folder that holds `config.json`, or add
 `--dir <folder>`. The convention is `tests/eaglediff/` in the site's repository.
@@ -99,8 +101,8 @@ references only). Each run writes a detailed log under `.reg/logs/`.
 ## More
 
 - Full settings, hooks and troubleshooting: `docs/configuration.md` in the
-  package (`$(npm root -g)/eaglediff/docs/`) or
-  https://github.com/GiorgosK/EagleDiff/blob/main/docs/configuration.md
+  installed package (`$(npm root -g)/eaglediff/docs/`), which matches the
+  installed version.
 - Coming from BackstopJS: `eaglediff import --backstop=path/to/backstop.json`.
 - Update an older config with new default settings, keeping custom values:
   `eaglediff config-update`.

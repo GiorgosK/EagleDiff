@@ -19,7 +19,8 @@ compares clean.
 - Chrome or Chromium
 - The Eaglediff CLI: `npm install -g eaglediff`
 
-The plugin contains no code; the agent runs the CLI from npm.
+The plugin contains no code. You install the CLI yourself; if it is missing, the
+agent tells you and installs nothing unless you agree.
 
 ## Install
 
